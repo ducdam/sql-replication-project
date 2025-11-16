@@ -1,0 +1,53 @@
+version: '3.8'
+services:
+  publisher:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: sql-publisher
+    environment:
+      ACCEPT_EULA: 'Y'
+      MSSQL_SA_PASSWORD: "123456aA@"
+      MSSQL_REPLICATION_PUBLISHER: "true"
+    ports:
+      - "1433:1433"
+    volumes:
+      - publisher_data:/var/opt/mssql
+    networks:
+      - sql_network
+    command: /opt/mssql/bin/sqlservr
+
+  distributor:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: sql-distributor
+    environment:
+      ACCEPT_EULA: 'Y'
+      MSSQL_SA_PASSWORD: "123456aA@"
+    ports:
+      - "1434:1433"
+    volumes:
+      - distributor_data:/var/opt/mssql
+    networks:
+      - sql_network
+    command: /opt/mssql/bin/sqlservr
+
+  subscriber:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: sql-subscriber
+    environment:
+      ACCEPT_EULA: 'Y'
+      MSSQL_SA_PASSWORD: "123456aA@"
+    ports:
+      - "1435:1433"
+    volumes:
+      - subscriber_data:/var/opt/mssql
+    networks:
+      - sql_network
+    command: /opt/mssql/bin/sqlservr
+
+volumes:
+  publisher_data:
+  distributor_data:
+  subscriber_data:
+
+networks:
+  sql_network:
+    driver: bridge

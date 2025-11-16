@@ -1,0 +1,45 @@
+version: '3.9'
+
+services:
+  publisher:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: sql_publisher
+    hostname: sql_publisher
+    environment:
+      - ACCEPT_EULA=Y
+      - MSSQL_PID=Developer
+      - MSSQL_SA_PASSWORD=YourStrong@Pass
+      - MSSQL_AGENT_ENABLED=true
+    ports:
+      - "1433:1433"
+    networks:
+      - sqlnet
+    volumes:
+      - ./scripts/publisher-init.sql:/docker-entrypoint-initdb.d/publisher-init.sql
+      - publisher_data:/var/opt/mssql
+
+  subscriber:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: sql_subscriber
+    hostname: sql_subscriber
+    environment:
+      - ACCEPT_EULA=Y
+      - MSSQL_PID=Developer
+      - MSSQL_AGENT_ENABLED=true
+      - MSSQL_SA_PASSWORD=YourStrong@Pass
+    ports:
+      - "1434:1433"
+    networks:
+      - sqlnet
+    volumes:
+      - ./scripts/subscriber-init.sql:/docker-entrypoint-initdb.d/subscriber-init.sql
+      - ./repldata:/var/opt/mssql/ReplData    
+      - subscriber_data:/var/opt/mssql
+
+networks:
+  sqlnet:
+    driver: bridge
+
+volumes:
+  publisher_data:
+  subscriber_data:

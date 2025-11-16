@@ -1,0 +1,77 @@
+version: '3.8'
+
+services:
+  # SQL Server Publisher
+  sql-publisher:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: sql-publisher
+    platform: linux/arm64
+    environment:
+      - ACCEPT_EULA=Y
+      - SA_PASSWORD=123456aA@
+      - MSSQL_PID=Developer
+    ports:
+      - "1433:1433"
+    volumes:
+      - publisher-data:/var/opt/mssql
+      - ./scripts:/scripts
+    networks:
+      - sql-network
+    healthcheck:
+      test: /opt/mssql-tools/bin/sqlcmd -S localhost -U sa -P 123456aA@ -Q "SELECT 1"
+      interval: 10s
+      timeout: 3s
+      retries: 10
+
+  # SQL Server Subscriber 1
+  sql-subscriber1:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: sql-subscriber1
+    platform: linux/arm64
+    environment:
+      - ACCEPT_EULA=Y
+      - SA_PASSWORD=123456aA@
+      - MSSQL_PID=Developer
+    ports:
+      - "1434:1433"
+    volumes:
+      - subscriber1-data:/var/opt/mssql
+      - ./scripts:/scripts
+    networks:
+      - sql-network
+    healthcheck:
+      test: /opt/mssql-tools/bin/sqlcmd -S localhost -U sa -P 123456aA@ -Q "SELECT 1"
+      interval: 10s
+      timeout: 3s
+      retries: 10
+
+  # SQL Server Subscriber 2
+  sql-subscriber2:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: sql-subscriber2
+    platform: linux/arm64
+    environment:
+      - ACCEPT_EULA=Y
+      - SA_PASSWORD=123456aA@
+      - MSSQL_PID=Developer
+    ports:
+      - "1435:1433"
+    volumes:
+      - subscriber2-data:/var/opt/mssql
+      - ./scripts:/scripts
+    networks:
+      - sql-network
+    healthcheck:
+      test: /opt/mssql-tools/bin/sqlcmd -S localhost -U sa -P 123456aA@ -Q "SELECT 1"
+      interval: 10s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  publisher-data:
+  subscriber1-data:
+  subscriber2-data:
+
+networks:
+  sql-network:
+    driver: bridge

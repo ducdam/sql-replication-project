@@ -1,0 +1,10 @@
+CREATE DATABASE PublisherDB;
+GO
+USE PublisherDB;
+CREATE TABLE MyTable (
+    ID INT PRIMARY KEY,
+    Name VARCHAR(100)
+);
+INSERT INTO MyTable VALUES (1, 'Hanoi');
+INSERT INTO MyTable VALUES (2, 'Saigon');
+GO
